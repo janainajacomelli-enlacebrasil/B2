@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ciladas da Língua Portuguesa — Enlace Brasil</title>
+<style>
+  :root{
+    --azul:#0d3b6e;
+    --teal:#1a9a8a;
+    --ouro:#f5c842;
+    --erro:#c0392b;
+    --texto:#22323f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', Arial, sans-serif;
+    background:linear-gradient(135deg,var(--azul),#0a2c54);
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--texto);
+    overflow:hidden;
+  }
+  .stage{
+    width:min(920px,94vw);
+    height:min(620px,90vh);
+    background:#fff;
+    border-radius:18px;
+    box-shadow:0 20px 60px rgba(0,0,0,.35);
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    overflow:hidden;
+  }
+  .topbar{
+    background:var(--azul);
+    color:#fff;
+    padding:14px 26px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:14px;
+    letter-spacing:.5px;
+  }
+  .topbar .brand{font-weight:700;color:var(--ouro);}
+  .progress-wrap{
+    height:6px;
+    background:#e6e6e6;
+    width:100%;
+  }
+  .progress-bar{
+    height:100%;
+    background:var(--teal);
+    width:0%;
+    transition:width .35s ease;
+  }
+  .content{
+    flex:1;
+    padding:40px 50px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    gap:20px;
+    overflow-y:auto;
+  }
+  .tag{
+    display:inline-block;
+    background:var(--ouro);
+    color:var(--azul);
+    font-weight:700;
+    font-size:13px;
+    padding:5px 14px;
+    border-radius:20px;
+    letter-spacing:1px;
+  }
+  .titulo-principal{
+    font-size:2.2em;
+    color:var(--azul);
+    font-weight:800;
+    margin:0;
+  }
+  .subtitulo{
+    color:var(--teal);
+    font-size:1.1em;
+    font-weight:600;
+  }
+  .categoria-titulo{
+    font-size:1.9em;
+    color:var(--azul);
+    font-weight:800;
+  }
+  .frase{
+    font-size:1.5em;
+    font-weight:600;
+    color:var(--texto);
+    max-width:700px;
+    line-height:1.4;
+  }
+  .botoes{
+    display:flex;
+    gap:20px;
+    margin-top:10px;
+  }
+  .btn-resp{
+    padding:14px 34px;
+    font-size:1.05em;
+    font-weight:700;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    transition:transform .15s ease, opacity .15s;
+    color:#fff;
+  }
+  .btn-resp:hover{transform:translateY(-2px);}
+  .btn-resp:disabled{opacity:.5;cursor:default;transform:none;}
+  .btn-certo{background:var(--teal);}
+  .btn-errado{background:var(--erro);}
+  .feedback{
+    font-weight:700;
+    font-size:1.15em;
+    min-height:28px;
+  }
+  .feedback.ok{color:var(--teal);}
+  .feedback.fail{color:var(--erro);}
+  .badge-resultado{
+    display:inline-block;
+    padding:8px 22px;
+    border-radius:24px;
+    font-weight:800;
+    font-size:1.2em;
+    color:#fff;
+  }
+  .badge-certo{background:var(--teal);}
+  .badge-errado{background:var(--erro);}
+  .bloco{
+    background:#f7f4ef;
+    border-left:5px solid var(--ouro);
+    border-radius:8px;
+    padding:16px 22px;
+    text-align:left;
+    max-width:700px;
+    width:100%;
+  }
+  .bloco b{color:var(--azul);}
+  .bloco.correcao{border-left-color:var(--teal);}
+  .bloco.exemplo{border-left-color:var(--azul);}
+  .nav{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:14px 26px;
+    border-top:1px solid #eee;
+  }
+  .nav button{
+    background:var(--azul);
+    color:#fff;
+    border:none;
+    padding:10px 22px;
+    border-radius:8px;
+    font-weight:700;
+    cursor:pointer;
+    font-size:.95em;
+  }
+  .nav button:disabled{opacity:.35;cursor:default;}
+  .contador{font-size:.85em;color:#888;}
+  .fim-msg{font-size:1.6em;color:var(--azul);font-weight:800;}
+  .logo-mini{font-size:.8em;color:#aaa;}
+  .exercicio-lista{
+    text-align:left;
+    max-width:700px;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  .exercicio-item{
+    background:#f7f4ef;
+    border-radius:10px;
+    padding:14px 20px;
+  }
+  .exercicio-pergunta{font-weight:600;color:var(--texto);}
+  .exercicio-resposta{
+    color:var(--teal);
+    font-weight:700;
+    margin-top:6px;
+    display:none;
+  }
+  .exercicio-resposta.mostrar{display:block;}
+  .btn-revelar{
+    background:var(--ouro);
+    color:var(--azul);
+    border:none;
+    padding:12px 28px;
+    border-radius:10px;
+    font-weight:700;
+    cursor:pointer;
+    font-size:1em;
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="topbar">
+    <span class="brand">ENLACE BRASIL</span>
+    <span id="tituloCat">Ciladas da Língua Portuguesa</span>
+  </div>
+  <div class="progress-wrap"><div class="progress-bar" id="barra"></div></div>
+  <div class="content" id="conteudo"></div>
+  <div class="nav">
+    <button id="btnAnterior">◀ Anterior</button>
+    <span class="contador" id="contador"></span>
+    <button id="btnProximo">Próximo ▶</button>
+  </div>
+</div>
+
+<script>
+const slides = [{"type":"title"},{"type":"categoria","titulo":"1. Crase (uso do à)"},{"type":"pergunta","item":{"n":1,"frase":"A partir de amanhã, vou estudar mais.","certo":true,"motivo":"Não se usa à antes de verbo."},"seq":1},{"type":"explicacao","item":{"n":1,"frase":"A partir de amanhã, vou estudar mais.","certo":true,"motivo":"Não se usa à antes de verbo."},"seq":1,"exemplo":"A partir de sábado, vou de férias."},{"type":"pergunta","item":{"n":2,"frase":"Comprei o carro à prazo.","certo":false,"correcao":"Comprei o carro a prazo.","motivo":"Não se usa à antes de palavra masculina (o prazo)."},"seq":2},{"type":"explicacao","item":{"n":2,"frase":"Comprei o carro à prazo.","certo":false,"correcao":"Comprei o carro a prazo.","motivo":"Não se usa à antes de palavra masculina (o prazo)."},"seq":2,"exemplo":"Comprei o sofá a prazo, em 10 vezes."},{"type":"pergunta","item":{"n":3,"frase":"Paguei a viagem a vista.","certo":false,"correcao":"Paguei a viagem à vista.","motivo":"Usa-se à antes de palavras femininas em expressões como: à noite, à tarde, à venda, à vista."},"seq":3},{"type":"explicacao","item":{"n":3,"frase":"Paguei a viagem a vista.","certo":false,"correcao":"Paguei a viagem à vista.","motivo":"Usa-se à antes de palavras femininas em expressões como: à noite, à tarde, à venda, à vista."},"seq":3,"exemplo":"O aluguel foi pago à vista este mês."},{"type":"exercicio","titulo":"1. Crase (uso do à)","exercicios":[{"pergunta":"Vou pagar o celular ___ prazo.","resposta":"a (Vou pagar o celular a prazo — \"prazo\" é palavra masculina)"},{"pergunta":"Prefiro pagar a conta ___ vista.","resposta":"à (Prefiro pagar a conta à vista — \"vista\" é palavra feminina)"},{"pergunta":"___ partir de segunda, começo a dieta.","resposta":"A (A partir de segunda — não se usa à antes de verbo)"}]},{"type":"categoria","titulo":"2. Preposição certa depois do verbo"},{"type":"pergunta","item":{"n":4,"frase":"Moro nesta casa a 15 anos.","certo":false,"correcao":"Moro nesta casa há 15 anos.","motivo":"Para falar de tempo passado, usamos há, não a."},"seq":4},{"type":"explicacao","item":{"n":4,"frase":"Moro nesta casa a 15 anos.","certo":false,"correcao":"Moro nesta casa há 15 anos.","motivo":"Para falar de tempo passado, usamos há, não a."},"seq":4,"exemplo":"Trabalho nessa empresa há dois anos."},{"type":"pergunta","item":{"n":5,"frase":"Em longo prazo, quero comprar uma casa.","certo":true,"motivo":"Usamos em: em longo prazo, em curto prazo, em médio prazo."},"seq":5},{"type":"explicacao","item":{"n":5,"frase":"Em longo prazo, quero comprar uma casa.","certo":true,"motivo":"Usamos em: em longo prazo, em curto prazo, em médio prazo."},"seq":5,"exemplo":"Em curto prazo, quero trocar de carro."},{"type":"pergunta","item":{"n":6,"frase":"Minha amiga, residente à rua das Flores, é professora.","certo":false,"correcao":"Minha amiga, residente na rua das Flores, é professora.","motivo":"Quem mora, mora em algum lugar (usa-se em/na)."},"seq":6},{"type":"explicacao","item":{"n":6,"frase":"Minha amiga, residente à rua das Flores, é professora.","certo":false,"correcao":"Minha amiga, residente na rua das Flores, é professora.","motivo":"Quem mora, mora em algum lugar (usa-se em/na)."},"seq":6,"exemplo":"Minha tia, residente no bairro vizinho, vem nos visitar."},{"type":"pergunta","item":{"n":7,"frase":"Agradeço a ajuda que você me deu.","certo":true,"motivo":"Agradecemos algo a alguém."},"seq":7},{"type":"explicacao","item":{"n":7,"frase":"Agradeço a ajuda que você me deu.","certo":true,"motivo":"Agradecemos algo a alguém."},"seq":7,"exemplo":"Agradeço a paciência que você teve comigo."},{"type":"pergunta","item":{"n":8,"frase":"A festa inicia às 20h.","certo":false,"correcao":"A festa começa às 20h.","motivo":"\"Iniciar\" sozinho soa estranho; o mais natural é dizer \"começar\" ou \"se iniciar\"."},"seq":8},{"type":"explicacao","item":{"n":8,"frase":"A festa inicia às 20h.","certo":false,"correcao":"A festa começa às 20h.","motivo":"\"Iniciar\" sozinho soa estranho; o mais natural é dizer \"começar\" ou \"se iniciar\"."},"seq":8,"exemplo":"O show se inicia às 21h."},{"type":"pergunta","item":{"n":9,"frase":"Cheguei em São Paulo ontem.","certo":false,"correcao":"Cheguei a São Paulo ontem.","motivo":"Chegar pede a preposição a: chega-se a um lugar."},"seq":9},{"type":"explicacao","item":{"n":9,"frase":"Cheguei em São Paulo ontem.","certo":false,"correcao":"Cheguei a São Paulo ontem.","motivo":"Chegar pede a preposição a: chega-se a um lugar."},"seq":9,"exemplo":"Chegamos a casa depois da meia-noite."},{"type":"pergunta","item":{"n":10,"frase":"O jogo consiste em três partes.","certo":true,"motivo":"Consistir sempre vem com a preposição em."},"seq":10},{"type":"explicacao","item":{"n":10,"frase":"O jogo consiste em três partes.","certo":true,"motivo":"Consistir sempre vem com a preposição em."},"seq":10,"exemplo":"A viagem consiste em duas paradas."},{"type":"pergunta","item":{"n":11,"frase":"Ele entrou dentro da loja e saiu sem comprar nada.","certo":false,"correcao":"Ele entrou na loja e saiu sem comprar nada.","motivo":"\"Entrar dentro de\" é repetitivo; o certo é entrar em/na."},"seq":11},{"type":"explicacao","item":{"n":11,"frase":"Ele entrou dentro da loja e saiu sem comprar nada.","certo":false,"correcao":"Ele entrou na loja e saiu sem comprar nada.","motivo":"\"Entrar dentro de\" é repetitivo; o certo é entrar em/na."},"seq":11,"exemplo":"Entrei na sala e sentei no fundo."},{"type":"pergunta","item":{"n":13,"frase":"Vou responder o e-mail dele daqui a pouco.","certo":false,"correcao":"Vou responder ao e-mail dele daqui a pouco.","motivo":"Responder pede a: responder a algo/alguém."},"seq":12},{"type":"explicacao","item":{"n":13,"frase":"Vou responder o e-mail dele daqui a pouco.","certo":false,"correcao":"Vou responder ao e-mail dele daqui a pouco.","motivo":"Responder pede a: responder a algo/alguém."},"seq":12,"exemplo":"Respondi ao convite dela hoje de manhã."},{"type":"pergunta","item":{"n":14,"frase":"Em confirmação do meu convite, ela disse que vai à festa.","certo":true,"motivo":"\"Confirmação\" é uma palavra feminina que pede a preposição de."},"seq":13},{"type":"explicacao","item":{"n":14,"frase":"Em confirmação do meu convite, ela disse que vai à festa.","certo":true,"motivo":"\"Confirmação\" é uma palavra feminina que pede a preposição de."},"seq":13,"exemplo":"Em confirmação da reserva, o hotel me ligou."},{"type":"pergunta","item":{"n":15,"frase":"Muita gente assistiu à festa toda.","certo":true,"motivo":"O verbo assistir (=ver) pede a preposição a: assistir a algo."},"seq":14},{"type":"explicacao","item":{"n":15,"frase":"Muita gente assistiu à festa toda.","certo":true,"motivo":"O verbo assistir (=ver) pede a preposição a: assistir a algo."},"seq":14,"exemplo":"Assisti ao jogo inteiro ontem à noite."},{"type":"pergunta","item":{"n":16,"frase":"Chegar atrasado vai implicar em problemas.","certo":false,"correcao":"Chegar atrasado vai implicar problemas.","motivo":"\"Implicar\" (= causar) não precisa de preposição."},"seq":15},{"type":"explicacao","item":{"n":16,"frase":"Chegar atrasado vai implicar em problemas.","certo":false,"correcao":"Chegar atrasado vai implicar problemas.","motivo":"\"Implicar\" (= causar) não precisa de preposição."},"seq":15,"exemplo":"O trânsito vai implicar atraso na chegada."},{"type":"pergunta","item":{"n":17,"frase":"Na minha família, somos em quatro irmãos.","certo":false,"correcao":"Na minha família, somos quatro irmãos.","motivo":"Não é preciso a palavra em antes do número."},"seq":16},{"type":"explicacao","item":{"n":17,"frase":"Na minha família, somos em quatro irmãos.","certo":false,"correcao":"Na minha família, somos quatro irmãos.","motivo":"Não é preciso a palavra em antes do número."},"seq":16,"exemplo":"No time de futebol, somos onze jogadores."},{"type":"pergunta","item":{"n":18,"frase":"Se você precisar de maiores detalhes, me avise.","certo":false,"correcao":"Se você precisar de mais detalhes, me avise.","motivo":"\"Maior\" serve para comparar duas coisas; para pedir mais informação, o certo é \"mais\"."},"seq":17},{"type":"explicacao","item":{"n":18,"frase":"Se você precisar de maiores detalhes, me avise.","certo":false,"correcao":"Se você precisar de mais detalhes, me avise.","motivo":"\"Maior\" serve para comparar duas coisas; para pedir mais informação, o certo é \"mais\"."},"seq":17,"exemplo":"Preciso de mais tempo para terminar isso."},{"type":"pergunta","item":{"n":19,"frase":"Fico à espera da sua ligação.","certo":true,"motivo":"O certo é \"à espera de\" ou \"ao aguardo de\"."},"seq":18},{"type":"explicacao","item":{"n":19,"frase":"Fico à espera da sua ligação.","certo":true,"motivo":"O certo é \"à espera de\" ou \"ao aguardo de\"."},"seq":18,"exemplo":"Fico à espera de uma boa notícia."},{"type":"pergunta","item":{"n":20,"frase":"Prefiro ficar em casa do que sair na chuva.","certo":false,"correcao":"Prefiro ficar em casa a sair na chuva.","motivo":"Com o verbo preferir, usamos a, e não \"do que\": prefiro X a Y."},"seq":19},{"type":"explicacao","item":{"n":20,"frase":"Prefiro ficar em casa do que sair na chuva.","certo":false,"correcao":"Prefiro ficar em casa a sair na chuva.","motivo":"Com o verbo preferir, usamos a, e não \"do que\": prefiro X a Y."},"seq":19,"exemplo":"Prefiro ler um livro a assistir televisão."},{"type":"exercicio","titulo":"2. Preposição certa depois do verbo","exercicios":[{"pergunta":"Corrija: \"Trabalho aqui a três anos.\"","resposta":"Trabalho aqui há três anos."},{"pergunta":"Corrija: \"Cheguei em casa e fui dormir.\"","resposta":"Cheguei a casa e fui dormir."},{"pergunta":"Corrija: \"Preciso de maiores informações sobre o curso.\"","resposta":"Preciso de mais informações sobre o curso."}]},{"type":"categoria","titulo":"3. Expressões do dia a dia"},{"type":"pergunta","item":{"n":21,"frase":"A nível de comida, esse restaurante é ótimo.","certo":false,"correcao":"Em relação à comida, esse restaurante é ótimo.","motivo":"\"A nível de\" só serve para falar de altura. Para outros casos, use \"em relação a\"."},"seq":20},{"type":"explicacao","item":{"n":21,"frase":"A nível de comida, esse restaurante é ótimo.","certo":false,"correcao":"Em relação à comida, esse restaurante é ótimo.","motivo":"\"A nível de\" só serve para falar de altura. Para outros casos, use \"em relação a\"."},"seq":20,"exemplo":"Em relação ao preço, achei o hotel justo."},{"type":"pergunta","item":{"n":22,"frase":"Ela vai chegar daqui há pouco.","certo":false,"correcao":"Ela vai chegar daqui a pouco.","motivo":"Há pouco = já aconteceu. A pouco = vai acontecer."},"seq":21},{"type":"explicacao","item":{"n":22,"frase":"Ela vai chegar daqui há pouco.","certo":false,"correcao":"Ela vai chegar daqui a pouco.","motivo":"Há pouco = já aconteceu. A pouco = vai acontecer."},"seq":21,"exemplo":"Ele chegou há pouco, ainda está subindo."},{"type":"pergunta","item":{"n":23,"frase":"A meu ver, esse filme é ótimo.","certo":true,"motivo":"A expressão certa é \"a meu ver\", não \"ao meu ver\"."},"seq":22},{"type":"explicacao","item":{"n":23,"frase":"A meu ver, esse filme é ótimo.","certo":true,"motivo":"A expressão certa é \"a meu ver\", não \"ao meu ver\"."},"seq":22,"exemplo":"A nosso ver, o passeio valeu a pena."},{"type":"pergunta","item":{"n":24,"frase":"Fiquei sabendo através de uma mensagem que a festa foi cancelada.","certo":false,"correcao":"Fiquei sabendo por uma mensagem que a festa foi cancelada.","motivo":"\"Através\" indica algo que atravessa; para dizer \"por meio de\", use \"por\"."},"seq":23},{"type":"explicacao","item":{"n":24,"frase":"Fiquei sabendo através de uma mensagem que a festa foi cancelada.","certo":false,"correcao":"Fiquei sabendo por uma mensagem que a festa foi cancelada.","motivo":"\"Através\" indica algo que atravessa; para dizer \"por meio de\", use \"por\"."},"seq":23,"exemplo":"Fiquei sabendo pela minha irmã que ele se mudou."},{"type":"pergunta","item":{"n":25,"frase":"É hora de correr atrás do prejuízo.","certo":false,"correcao":"É hora de correr do prejuízo.","motivo":"O certo é \"correr do prejuízo\" — não faz sentido correr atrás dele, e sim se afastar."},"seq":24},{"type":"explicacao","item":{"n":25,"frase":"É hora de correr atrás do prejuízo.","certo":false,"correcao":"É hora de correr do prejuízo.","motivo":"O certo é \"correr do prejuízo\" — não faz sentido correr atrás dele, e sim se afastar."},"seq":24,"exemplo":"Melhor correr do prejuízo do que insistir num erro."},{"type":"pergunta","item":{"n":26,"frase":"Vou viajar daqui 5 dias.","certo":false,"correcao":"Vou viajar daqui a 5 dias.","motivo":"\"Daqui\" sempre pede a: daqui a alguns dias."},"seq":25},{"type":"explicacao","item":{"n":26,"frase":"Vou viajar daqui 5 dias.","certo":false,"correcao":"Vou viajar daqui a 5 dias.","motivo":"\"Daqui\" sempre pede a: daqui a alguns dias."},"seq":25,"exemplo":"A reunião de família começa daqui a uma hora."},{"type":"pergunta","item":{"n":27,"frase":"A sua opinião vem de encontro da minha.","certo":false,"correcao":"A sua opinião vem ao encontro da minha.","motivo":"\"De encontro a\" = contra. \"Ao encontro de\" = de acordo com."},"seq":26},{"type":"explicacao","item":{"n":27,"frase":"A sua opinião vem de encontro da minha.","certo":false,"correcao":"A sua opinião vem ao encontro da minha.","motivo":"\"De encontro a\" = contra. \"Ao encontro de\" = de acordo com."},"seq":26,"exemplo":"A proposta dele veio ao encontro do que eu queria."},{"type":"pergunta","item":{"n":28,"frase":"Estou em vias de terminar o curso.","certo":false,"correcao":"Estou em via de terminar o curso.","motivo":"A expressão certa é \"em via de\" (no singular) e significa \"prestes a\"."},"seq":27},{"type":"explicacao","item":{"n":28,"frase":"Estou em vias de terminar o curso.","certo":false,"correcao":"Estou em via de terminar o curso.","motivo":"A expressão certa é \"em via de\" (no singular) e significa \"prestes a\"."},"seq":27,"exemplo":"Estamos em via de fechar negócio com a loja."},{"type":"exercicio","titulo":"3. Expressões do dia a dia","exercicios":[{"pergunta":"Complete: \"Ele já saiu daqui ___ pouco.\" (há / a)","resposta":"há (ação que já aconteceu)"},{"pergunta":"Complete: \"Vou viajar daqui ___ dois dias.\" (Ø / a)","resposta":"a — Vou viajar daqui a dois dias."},{"pergunta":"Corrija: \"A ideia dele vem de encontro à minha.\" (no sentido de concordar)","resposta":"A ideia dele vem ao encontro da minha."}]},{"type":"categoria","titulo":"4. Verbo concordando com o sujeito"},{"type":"pergunta","item":{"n":30,"frase":"Vendem-se bolos na padaria.","certo":true,"motivo":"O verbo concorda com o que está sendo vendido (bolos, no plural)."},"seq":28},{"type":"explicacao","item":{"n":30,"frase":"Vendem-se bolos na padaria.","certo":true,"motivo":"O verbo concorda com o que está sendo vendido (bolos, no plural)."},"seq":28,"exemplo":"Alugam-se quartos perto da praia."},{"type":"pergunta","item":{"n":31,"frase":"Acabou as férias, hora de voltar ao trabalho.","certo":false,"correcao":"Acabaram as férias, hora de voltar ao trabalho.","motivo":"O verbo concorda com o sujeito (as férias, no plural)."},"seq":29},{"type":"explicacao","item":{"n":31,"frase":"Acabou as férias, hora de voltar ao trabalho.","certo":false,"correcao":"Acabaram as férias, hora de voltar ao trabalho.","motivo":"O verbo concorda com o sujeito (as férias, no plural)."},"seq":29,"exemplo":"Acabaram as aulas, hora de tirar férias."},{"type":"pergunta","item":{"n":32,"frase":"Falta 10 dias para o meu aniversário.","certo":false,"correcao":"Faltam 10 dias para o meu aniversário.","motivo":"O verbo concorda com o sujeito (10 dias)."},"seq":30},{"type":"explicacao","item":{"n":32,"frase":"Falta 10 dias para o meu aniversário.","certo":false,"correcao":"Faltam 10 dias para o meu aniversário.","motivo":"O verbo concorda com o sujeito (10 dias)."},"seq":30,"exemplo":"Faltam três dias para a viagem."},{"type":"pergunta","item":{"n":33,"frase":"Fazem duas semanas que eu não vejo minha família.","certo":false,"correcao":"Faz duas semanas que eu não vejo minha família.","motivo":"Quando \"fazer\" indica tempo que passou, fica sempre no singular."},"seq":31},{"type":"explicacao","item":{"n":33,"frase":"Fazem duas semanas que eu não vejo minha família.","certo":false,"correcao":"Faz duas semanas que eu não vejo minha família.","motivo":"Quando \"fazer\" indica tempo que passou, fica sempre no singular."},"seq":31,"exemplo":"Faz um mês que mudei de casa."},{"type":"pergunta","item":{"n":34,"frase":"Ficou claro, depois da conversa, que precisamos economizar.","certo":true,"motivo":"O verbo concorda com \"que precisamos economizar\", ideia no singular."},"seq":32},{"type":"explicacao","item":{"n":34,"frase":"Ficou claro, depois da conversa, que precisamos economizar.","certo":true,"motivo":"O verbo concorda com \"que precisamos economizar\", ideia no singular."},"seq":32,"exemplo":"Ficou claro que precisamos conversar mais."},{"type":"pergunta","item":{"n":35,"frase":"Houveram muitos problemas na festa.","certo":false,"correcao":"Houve muitos problemas na festa.","motivo":"\"Haver\" no sentido de existir nunca vai para o plural."},"seq":33},{"type":"explicacao","item":{"n":35,"frase":"Houveram muitos problemas na festa.","certo":false,"correcao":"Houve muitos problemas na festa.","motivo":"\"Haver\" no sentido de existir nunca vai para o plural."},"seq":33,"exemplo":"Houve confusão na fila do banco hoje."},{"type":"pergunta","item":{"n":36,"frase":"Entre os alunos, 20% não gosta de gramática.","certo":false,"correcao":"Entre os alunos, 20% não gostam de gramática.","motivo":"Com porcentagem, o verbo geralmente fica no plural."},"seq":34},{"type":"explicacao","item":{"n":36,"frase":"Entre os alunos, 20% não gosta de gramática.","certo":false,"correcao":"Entre os alunos, 20% não gostam de gramática.","motivo":"Com porcentagem, o verbo geralmente fica no plural."},"seq":34,"exemplo":"Entre os convidados, 30% chegaram atrasados."},{"type":"exercicio","titulo":"4. Verbo concordando com o sujeito","exercicios":[{"pergunta":"Corrija: \"Falta cinco minutos para acabar a aula.\"","resposta":"Faltam cinco minutos para acabar a aula."},{"pergunta":"Corrija: \"Houveram muitos convidados na festa.\"","resposta":"Houve muitos convidados na festa."},{"pergunta":"Corrija: \"Fazem dois meses que eu não viajo.\"","resposta":"Faz dois meses que eu não viajo."}]},{"type":"categoria","titulo":"5. Adjetivo concordando com o substantivo"},{"type":"pergunta","item":{"n":37,"frase":"Segue anexo a foto que você pediu.","certo":false,"correcao":"Segue anexa a foto que você pediu.","motivo":"\"Anexo\" muda para combinar com a palavra: anexo/anexa, anexos/anexas."},"seq":35},{"type":"explicacao","item":{"n":37,"frase":"Segue anexo a foto que você pediu.","certo":false,"correcao":"Segue anexa a foto que você pediu.","motivo":"\"Anexo\" muda para combinar com a palavra: anexo/anexa, anexos/anexas."},"seq":35,"exemplo":"Seguem anexas as fotos da viagem."},{"type":"pergunta","item":{"n":38,"frase":"Eu já vi esse filme bastantes vezes.","certo":true,"motivo":"\"Bastante\" como adjetivo (= muitas) concorda em número com o substantivo."},"seq":36},{"type":"explicacao","item":{"n":38,"frase":"Eu já vi esse filme bastantes vezes.","certo":true,"motivo":"\"Bastante\" como adjetivo (= muitas) concorda em número com o substantivo."},"seq":36,"exemplo":"Ele comeu bastantes doces na festa."},{"type":"pergunta","item":{"n":39,"frase":"Ela trabalhou horas extra esse mês.","certo":false,"correcao":"Ela trabalhou horas extras esse mês.","motivo":"Aqui \"extra\" é adjetivo e vai para o plural: horas extras."},"seq":37},{"type":"explicacao","item":{"n":39,"frase":"Ela trabalhou horas extra esse mês.","certo":false,"correcao":"Ela trabalhou horas extras esse mês.","motivo":"Aqui \"extra\" é adjetivo e vai para o plural: horas extras."},"seq":37,"exemplo":"Fiz compras extras para o fim de semana."},{"type":"pergunta","item":{"n":40,"frase":"Ele é um mau motorista.","certo":true,"motivo":"Mau/bom são adjetivos. Mal/bem são advérbios (ex.: ele dirige mal)."},"seq":38},{"type":"explicacao","item":{"n":40,"frase":"Ele é um mau motorista.","certo":true,"motivo":"Mau/bom são adjetivos. Mal/bem são advérbios (ex.: ele dirige mal)."},"seq":38,"exemplo":"Ele é um bom cozinheiro, cozinha muito bem."},{"type":"exercicio","titulo":"5. Adjetivo concordando com o substantivo","exercicios":[{"pergunta":"Corrija: \"Segue anexo os documentos solicitados.\"","resposta":"Seguem anexos os documentos solicitados."},{"pergunta":"Corrija: \"Ele fez horas extra no fim de semana.\"","resposta":"Ele fez horas extras no fim de semana."},{"pergunta":"Complete com mau/mal: \"Ela é uma ___ perdedora.\"","resposta":"má (adjetivo, concorda com \"perdedora\")"}]},{"type":"categoria","titulo":"6. Palavras parecidas (cuidado para não confundir)"},{"type":"pergunta","item":{"n":41,"frase":"Não sei aonde fica a farmácia mais próxima.","certo":false,"correcao":"Não sei onde fica a farmácia mais próxima.","motivo":"\"Onde\" = lugar parado. \"Aonde\" = para onde você vai, ideia de movimento."},"seq":39},{"type":"explicacao","item":{"n":41,"frase":"Não sei aonde fica a farmácia mais próxima.","certo":false,"correcao":"Não sei onde fica a farmácia mais próxima.","motivo":"\"Onde\" = lugar parado. \"Aonde\" = para onde você vai, ideia de movimento."},"seq":39,"exemplo":"Não sei aonde essa estrada vai dar."},{"type":"pergunta","item":{"n":42,"frase":"Ele não fez o comprimento das regras da casa.","certo":false,"correcao":"Ele não fez o cumprimento das regras da casa.","motivo":"Comprimento = tamanho. Cumprimento = cumprir algo ou saudar alguém."},"seq":40},{"type":"explicacao","item":{"n":42,"frase":"Ele não fez o comprimento das regras da casa.","certo":false,"correcao":"Ele não fez o cumprimento das regras da casa.","motivo":"Comprimento = tamanho. Cumprimento = cumprir algo ou saudar alguém."},"seq":40,"exemplo":"O cumprimento da promessa é importante para mim."},{"type":"pergunta","item":{"n":43,"frase":"Essa é a cidade da onde eu vim.","certo":false,"correcao":"Essa é a cidade de onde eu vim.","motivo":"Não existe \"da onde\"; o certo é \"de onde\"."},"seq":41},{"type":"explicacao","item":{"n":43,"frase":"Essa é a cidade da onde eu vim.","certo":false,"correcao":"Essa é a cidade de onde eu vim.","motivo":"Não existe \"da onde\"; o certo é \"de onde\"."},"seq":41,"exemplo":"Essa é a cidade de onde vieram meus avós."},{"type":"pergunta","item":{"n":44,"frase":"Ele foi discreto sobre o problema, agiu com discrição.","certo":true,"motivo":"Discrição = ser discreto. Descrição é diferente: é o ato de descrever algo."},"seq":42},{"type":"explicacao","item":{"n":44,"frase":"Ele foi discreto sobre o problema, agiu com discrição.","certo":true,"motivo":"Discrição = ser discreto. Descrição é diferente: é o ato de descrever algo."},"seq":42,"exemplo":"Ela contou tudo com muita discrição."},{"type":"pergunta","item":{"n":45,"frase":"Ela ratificou o que disse na reunião.","certo":true,"motivo":"Ratificar = confirmar. Retificar = corrigir (são palavras diferentes)."},"seq":43},{"type":"explicacao","item":{"n":45,"frase":"Ela ratificou o que disse na reunião.","certo":true,"motivo":"Ratificar = confirmar. Retificar = corrigir (são palavras diferentes)."},"seq":43,"exemplo":"O médico ratificou o diagnóstico anterior."},{"type":"pergunta","item":{"n":46,"frase":"Senão estudar, você vai reprovar.","certo":false,"correcao":"Se não estudar, você vai reprovar.","motivo":"\"Se não\" (separado) = caso não. \"Senão\" (junto) = do contrário, ou então."},"seq":44},{"type":"explicacao","item":{"n":46,"frase":"Senão estudar, você vai reprovar.","certo":false,"correcao":"Se não estudar, você vai reprovar.","motivo":"\"Se não\" (separado) = caso não. \"Senão\" (junto) = do contrário, ou então."},"seq":44,"exemplo":"Se não chover, vamos à praia amanhã."},{"type":"pergunta","item":{"n":47,"frase":"A chuva é eminente.","certo":false,"correcao":"A chuva é iminente.","motivo":"Eminente = importante, famoso. Iminente = está prestes a acontecer."},"seq":45},{"type":"explicacao","item":{"n":47,"frase":"A chuva é eminente.","certo":false,"correcao":"A chuva é iminente.","motivo":"Eminente = importante, famoso. Iminente = está prestes a acontecer."},"seq":45,"exemplo":"O prazo de entrega é iminente."},{"type":"pergunta","item":{"n":48,"frase":"Vou almoçar ao meio-dia e meia.","certo":true,"motivo":"Meio como adjetivo = metade (meia hora, meio-dia e meia)."},"seq":46},{"type":"explicacao","item":{"n":48,"frase":"Vou almoçar ao meio-dia e meia.","certo":true,"motivo":"Meio como adjetivo = metade (meia hora, meio-dia e meia)."},"seq":46,"exemplo":"O voo sai à uma e meia da tarde."},{"type":"pergunta","item":{"n":49,"frase":"Não fui à festa por que eu estava cansado.","certo":false,"correcao":"Não fui à festa porque eu estava cansado.","motivo":"\"Porque\" junto explica o motivo. \"Por que\" separado é usado em perguntas."},"seq":47},{"type":"explicacao","item":{"n":49,"frase":"Não fui à festa por que eu estava cansado.","certo":false,"correcao":"Não fui à festa porque eu estava cansado.","motivo":"\"Porque\" junto explica o motivo. \"Por que\" separado é usado em perguntas."},"seq":47,"exemplo":"Não fui à academia porque estava chovendo."},{"type":"pergunta","item":{"n":50,"frase":"Ele saiu, não sei por quê. Ninguém sabe o porquê.","certo":true,"motivo":"\"Porquê\" (substantivo) vem com \"o\" ou \"um\" antes. \"Por quê\" separado e com acento vai no fim da frase."},"seq":48},{"type":"explicacao","item":{"n":50,"frase":"Ele saiu, não sei por quê. Ninguém sabe o porquê.","certo":true,"motivo":"\"Porquê\" (substantivo) vem com \"o\" ou \"um\" antes. \"Por quê\" separado e com acento vai no fim da frase."},"seq":48,"exemplo":"Não sei por que ele ficou bravo."},{"type":"pergunta","item":{"n":51,"frase":"Não fui à aula por causa que estava chovendo muito.","certo":false,"correcao":"Não fui à aula porque estava chovendo muito.","motivo":"O certo é usar \"porque\" ou \"por causa de\", não \"por causa que\"."},"seq":49},{"type":"explicacao","item":{"n":51,"frase":"Não fui à aula por causa que estava chovendo muito.","certo":false,"correcao":"Não fui à aula porque estava chovendo muito.","motivo":"O certo é usar \"porque\" ou \"por causa de\", não \"por causa que\"."},"seq":49,"exemplo":"Cheguei atrasado por causa do trânsito."},{"type":"exercicio","titulo":"6. Palavras parecidas (cuidado para não confundir)","exercicios":[{"pergunta":"Complete: \"Não sei ___ fica o banheiro.\" (onde / aonde)","resposta":"onde (lugar parado, não movimento)"},{"pergunta":"Complete: \"Ela agiu com muita ___.\" (discrição / descrição)","resposta":"discrição (foi discreta)"},{"pergunta":"Corrija: \"Não fui trabalhar por que estava doente.\"","resposta":"Não fui trabalhar porque estava doente."}]},{"type":"categoria","titulo":"7. Repetições desnecessárias"},{"type":"pergunta","item":{"n":52,"frase":"Preciso aumentar ainda mais minha renda.","certo":false,"correcao":"Preciso aumentar minha renda.","motivo":"\"Aumentar\" já significa \"mais\"; não precisa repetir."},"seq":50},{"type":"explicacao","item":{"n":52,"frase":"Preciso aumentar ainda mais minha renda.","certo":false,"correcao":"Preciso aumentar minha renda.","motivo":"\"Aumentar\" já significa \"mais\"; não precisa repetir."},"seq":50,"exemplo":"Precisamos economizar mais este mês."},{"type":"pergunta","item":{"n":53,"frase":"Vou tomar as devidas providências.","certo":false,"correcao":"Vou tomar providências.","motivo":"\"Devidas\" aqui é desnecessário — ninguém tomaria providências \"indevidas\"."},"seq":51},{"type":"explicacao","item":{"n":53,"frase":"Vou tomar as devidas providências.","certo":false,"correcao":"Vou tomar providências.","motivo":"\"Devidas\" aqui é desnecessário — ninguém tomaria providências \"indevidas\"."},"seq":51,"exemplo":"Peço desculpas pelo atraso."},{"type":"pergunta","item":{"n":54,"frase":"Há cinco anos atrás, eu me mudei para cá.","certo":false,"correcao":"Há cinco anos, eu me mudei para cá.","motivo":"Não se usa \"há\" e \"atrás\" juntos — é repetição. Use um ou outro."},"seq":52},{"type":"explicacao","item":{"n":54,"frase":"Há cinco anos atrás, eu me mudei para cá.","certo":false,"correcao":"Há cinco anos, eu me mudei para cá.","motivo":"Não se usa \"há\" e \"atrás\" juntos — é repetição. Use um ou outro."},"seq":52,"exemplo":"Há dois anos, mudei de cidade."},{"type":"exercicio","titulo":"7. Repetições desnecessárias","exercicios":[{"pergunta":"Simplifique: \"Vou entrar para dentro de casa.\"","resposta":"Vou entrar em casa."},{"pergunta":"Simplifique: \"Ele repetiu a mesma coisa de novo outra vez.\"","resposta":"Ele repetiu a mesma coisa."},{"pergunta":"Simplifique: \"Há dez anos atrás, eu me formei.\"","resposta":"Há dez anos, eu me formei. (ou: Dez anos atrás, eu me formei.)"}]},{"type":"categoria","titulo":"8. Uso de pronomes (ele, o mesmo, o/a)"},{"type":"pergunta","item":{"n":55,"frase":"Entre mim e você não deve haver segredo.","certo":true,"motivo":"Mim e ti só se usam depois de preposição (entre, para, com...)."},"seq":53},{"type":"explicacao","item":{"n":55,"frase":"Entre mim e você não deve haver segredo.","certo":true,"motivo":"Mim e ti só se usam depois de preposição (entre, para, com...)."},"seq":53,"exemplo":"Entre mim e ela existe uma amizade antiga."},{"type":"pergunta","item":{"n":56,"frase":"Antes de usar o computador, verifique se o mesmo está ligado.","certo":false,"correcao":"Antes de usar o computador, verifique se ele está ligado.","motivo":"\"O mesmo\" não deve substituir uma palavra já dita; use ele/ela."},"seq":54},{"type":"explicacao","item":{"n":56,"frase":"Antes de usar o computador, verifique se o mesmo está ligado.","certo":false,"correcao":"Antes de usar o computador, verifique se ele está ligado.","motivo":"\"O mesmo\" não deve substituir uma palavra já dita; use ele/ela."},"seq":54,"exemplo":"Comprei uma impressora nova; verifique se ela está funcionando direito."},{"type":"pergunta","item":{"n":57,"frase":"Assim que chegar a encomenda, o avisaremos.","certo":false,"correcao":"Assim que chegar a encomenda, nós avisaremos você.","motivo":"Não se começa frase (ou parte de frase) com pronomes como \"o\", \"a\", \"lhe\"."},"seq":55},{"type":"explicacao","item":{"n":57,"frase":"Assim que chegar a encomenda, o avisaremos.","certo":false,"correcao":"Assim que chegar a encomenda, nós avisaremos você.","motivo":"Não se começa frase (ou parte de frase) com pronomes como \"o\", \"a\", \"lhe\"."},"seq":55,"exemplo":"Assim que a encomenda chegar, te aviso."},{"type":"exercicio","titulo":"8. Uso de pronomes (ele, o mesmo, o/a)","exercicios":[{"pergunta":"Corrija: \"Entre eu e ela não há problema.\"","resposta":"Entre mim e ela não há problema."},{"pergunta":"Corrija: \"Comprei um carro; verifique se o mesmo está com combustível.\"","resposta":"Comprei um carro; verifique se ele está com combustível."},{"pergunta":"Corrija: \"Assim que terminar o curso, lhe aviso.\" (no início da frase)","resposta":"Assim que terminar o curso, eu te aviso. / ...eu aviso você."}]},{"type":"categoria","titulo":"9. Verbos que a gente costuma conjugar errado"},{"type":"pergunta","item":{"n":58,"frase":"Se ela dispor de tempo amanhã, vamos ao cinema.","certo":false,"correcao":"Se ela dispuser de tempo amanhã, vamos ao cinema.","motivo":"\"Dispor\" no futuro se conjuga como \"pôr\": se ela dispuser."},"seq":56},{"type":"explicacao","item":{"n":58,"frase":"Se ela dispor de tempo amanhã, vamos ao cinema.","certo":false,"correcao":"Se ela dispuser de tempo amanhã, vamos ao cinema.","motivo":"\"Dispor\" no futuro se conjuga como \"pôr\": se ela dispuser."},"seq":56,"exemplo":"Se eu dispuser de tempo no domingo, te visito."},{"type":"pergunta","item":{"n":59,"frase":"Se ele não vir à festa, vai ficar triste.","certo":false,"correcao":"Se ele não vier à festa, vai ficar triste.","motivo":"O verbo \"vir\" no futuro é: se eu vier, se ele vier, se nós viermos."},"seq":57},{"type":"explicacao","item":{"n":59,"frase":"Se ele não vir à festa, vai ficar triste.","certo":false,"correcao":"Se ele não vier à festa, vai ficar triste.","motivo":"O verbo \"vir\" no futuro é: se eu vier, se ele vier, se nós viermos."},"seq":57,"exemplo":"Quando ele vier para o Brasil, vamos nos encontrar."},{"type":"pergunta","item":{"n":60,"frase":"Ele possue muitos problemas no trabalho.","certo":false,"correcao":"Ele possui muitos problemas no trabalho.","motivo":"Verbos terminados em -uir (possuir, construir) se conjugam com \"ui\", não \"ue\"."},"seq":58},{"type":"explicacao","item":{"n":60,"frase":"Ele possue muitos problemas no trabalho.","certo":false,"correcao":"Ele possui muitos problemas no trabalho.","motivo":"Verbos terminados em -uir (possuir, construir) se conjugam com \"ui\", não \"ue\"."},"seq":58,"exemplo":"Ela possui muita paciência com as crianças."},{"type":"exercicio","titulo":"9. Verbos que a gente costuma conjugar errado","exercicios":[{"pergunta":"Complete: \"Se ele ___ (dispor) de tempo, me avisa.\"","resposta":"dispuser"},{"pergunta":"Complete: \"Quando você ___ (vir) ao Brasil, me visite.\"","resposta":"vier"},{"pergunta":"Corrija: \"Ela possue muita experiência na área.\"","resposta":"Ela possui muita experiência na área."}]},{"type":"fim"}];
+const total = 58;
+let atual = 0;
+
+function frasePergunta(item){
+  return item.frase;
+}
+
+function render(){
+  const s = slides[atual];
+  const el = document.getElementById('conteudo');
+  const cat = document.getElementById('tituloCat');
+  let html = '';
+
+  if(s.type === 'title'){
+    cat.textContent = 'Ciladas da Língua Portuguesa';
+    html = `
+      <span class="tag">CERTO OU ERRADO</span>
+      <h1 class="titulo-principal">Ciladas da Língua Portuguesa</h1>
+      <p class="subtitulo">Certo ou Errado — armadilhas comuns do português</p>
+    `;
+  }
+
+  if(s.type === 'categoria'){
+    cat.textContent = s.titulo;
+    html = `
+      <span class="tag">NOVO BLOCO</span>
+      <h2 class="categoria-titulo">${s.titulo}</h2>
+    `;
+  }
+
+  if(s.type === 'pergunta'){
+    const item = s.item;
+    cat.textContent = 'Questão ' + s.seq + ' de ' + total;
+    html = `
+      <span class="tag">Questão ${s.seq} de ${total}</span>
+      <p class="frase">"${frasePergunta(item)}"</p>
+      <div class="botoes">
+        <button class="btn-resp btn-certo" onclick="responder(true)">Certo</button>
+        <button class="btn-resp btn-errado" onclick="responder(false)">Errado</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+    `;
+  }
+
+  if(s.type === 'explicacao'){
+    const item = s.item;
+    cat.textContent = 'Questão ' + s.seq + ' — Explicação';
+    const badge = item.certo
+      ? '<span class="badge-resultado badge-certo">✔ CERTO</span>'
+      : '<span class="badge-resultado badge-errado">✘ ERRADO</span>';
+    let correcaoHtml = '';
+    if(!item.certo && item.correcao){
+      correcaoHtml = `<div class="bloco correcao"><b>Forma correta:</b> ${item.correcao}</div>`;
+    }
+    let exemploHtml = '';
+    if(s.exemplo){
+      exemploHtml = `<div class="bloco exemplo"><b>Mais um exemplo:</b> ${s.exemplo}</div>`;
+    }
+    html = `
+      ${badge}
+      <p class="frase" style="font-size:1.15em;">"${item.frase}"</p>
+      <div class="bloco"><b>Motivo:</b> ${item.motivo}</div>
+      ${correcaoHtml}
+      ${exemploHtml}
+    `;
+  }
+
+  if(s.type === 'fim'){
+    cat.textContent = 'Fim da atividade';
+    html = `
+      <span class="tag">PARABÉNS</span>
+      <p class="fim-msg">Vocês concluíram as ${total} ciladas! 🎉</p>
+      <p class="logo-mini">Enlace Brasil — Instituto de Língua e Cultura Brasileira</p>
+    `;
+  }
+
+  if(s.type === 'exercicio'){
+    cat.textContent = 'Exercício — ' + s.titulo;
+    const itens = s.exercicios.map((ex, i) => `
+      <div class="exercicio-item">
+        <div class="exercicio-pergunta">${i+1}. ${ex.pergunta}</div>
+        <div class="exercicio-resposta" data-resp>Resposta: ${ex.resposta}</div>
+      </div>
+    `).join('');
+    html = `
+      <span class="tag">EXERCÍCIO — PRATIQUE ESTE BLOCO</span>
+      <div class="exercicio-lista">${itens}</div>
+      <button class="btn-revelar" onclick="revelarRespostas()">Ver respostas</button>
+    `;
+  }
+
+  el.innerHTML = html;
+  document.getElementById('contador').textContent = (atual+1) + ' / ' + slides.length;
+  document.getElementById('barra').style.width = ((atual+1)/slides.length*100) + '%';
+  document.getElementById('btnAnterior').disabled = atual === 0;
+  document.getElementById('btnProximo').disabled = false;
+
+  if(s.type === 'pergunta'){
+    document.getElementById('btnProximo').disabled = true;
+  }
+}
+
+function responder(escolhaCerto){
+  const s = slides[atual];
+  const item = s.item;
+  const acertou = escolhaCerto === item.certo;
+  const fb = document.getElementById('feedback');
+  fb.textContent = acertou ? '✔ Isso mesmo!' : '✘ Vamos ver o motivo...';
+  fb.className = 'feedback ' + (acertou ? 'ok' : 'fail');
+  document.querySelectorAll('.btn-resp').forEach(b => b.disabled = true);
+  document.getElementById('btnProximo').disabled = false;
+}
+
+function revelarRespostas(){
+  document.querySelectorAll('[data-resp]').forEach(el => el.classList.add('mostrar'));
+}
+
+function proximo(){
+  if(atual < slides.length - 1){
+    atual++;
+    render();
+  }
+}
+function anterior(){
+  if(atual > 0){
+    atual--;
+    render();
+  }
+}
+
+document.getElementById('btnProximo').addEventListener('click', proximo);
+document.getElementById('btnAnterior').addEventListener('click', anterior);
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'ArrowRight' && !document.getElementById('btnProximo').disabled) proximo();
+  if(e.key === 'ArrowLeft') anterior();
+});
+
+render();
+</script>
+</body>
+</html>
